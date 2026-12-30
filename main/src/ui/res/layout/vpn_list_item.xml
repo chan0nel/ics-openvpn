@@ -1,86 +1,65 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-     Copyright (C) 2011 The Android Open Source Project
-
-     Licensed under the Apache License, Version 2.0 (the "License");
-     you may not use this file except in compliance with the License.
-     You may obtain a copy of the License at
-
-          http://www.apache.org/licenses/LICENSE-2.0
-
-     Unless required by applicable law or agreed to in writing, software
-     distributed under the License is distributed on an "AS IS" BASIS,
-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-     See the License for the specific language governing permissions and
-     limitations under the License.
--->
-
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile card. GPLv2, same as the rest of the project. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:focusable="false"
+    android:background="@drawable/profile_card"
     android:gravity="center_vertical"
-    android:minHeight="?android:attr/listPreferredItemHeight">
+    android:minHeight="80dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="4dp">
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/vpn_item_switch"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginEnd="16dp"
+        android:contentDescription="@string/vpn_switch"
+        android:focusable="false"
+        android:scaleX="1.15"
+        android:scaleY="1.15" />
 
     <LinearLayout
         android:id="@+id/vpn_list_item_left"
-        android:layout_height="match_parent"
-        android:layout_width="wrap_content"
-        android:background="?android:attr/selectableItemBackground"
-        android:focusable="true"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:gravity="center_vertical">
+        android:focusable="true"
+        android:minHeight="80dp"
+        android:gravity="center_vertical"
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:id="@android:id/widget_frame"
+        <TextView
+            android:id="@+id/vpn_item_title"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="vertical">
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            tools:text="Vpn Name" />
 
-            <TextView
-                android:id="@+id/vpn_item_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="marquee"
-                android:fadingEdge="horizontal"
-                android:singleLine="true"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                tools:text="Vpn Name" />
-
-            <TextView
-                android:id="@+id/vpn_item_subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="marquee"
-                android:fadingEdge="horizontal"
-                android:singleLine="true"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                tools:text="Not connected!" />
-        </LinearLayout>
-
+        <TextView
+            android:id="@+id/vpn_item_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="14sp"
+            tools:text="vpn.example.com" />
     </LinearLayout>
-
-    <View
-        android:layout_width="2dip"
-        android:layout_height="match_parent"
-        android:layout_marginBottom="5dip"
-        android:layout_marginTop="5dip"
-        android:background="@android:drawable/divider_horizontal_dark"
-        android:focusable="false" />
 
     <ImageView
         android:id="@+id/quickedit_settings"
-        android:layout_width="wrap_content"
-        android:layout_height="fill_parent"
-        android:layout_gravity="center"
-        android:background="?android:attr/selectableItemBackground"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/configure_the_vpn"
         android:focusable="true"
-        android:paddingEnd="?android:attr/scrollbarSize"
-        android:paddingLeft="15dip"
-        android:paddingRight="?android:attr/scrollbarSize"
-        android:paddingStart="15dip"
+        android:scaleType="center"
         android:src="@drawable/ic_edit" />
-
 </LinearLayout>

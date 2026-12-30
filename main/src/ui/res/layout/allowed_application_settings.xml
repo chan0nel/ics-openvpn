@@ -62,4 +62,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"/>
     </RelativeLayout>
+    <Button
+        android:id="@+id/apps_for_all"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/apps_for_all" />
+    <Button
+        android:id="@+id/apps_for_all_off"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/apps_for_all_off" />
 </LinearLayout>

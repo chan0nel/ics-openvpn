@@ -142,6 +142,16 @@ internal class PackageAdapter(c: Context, vp: VpnProfile) : RecyclerView.Adapter
         vpnAllowBypassSwitch.setOnCheckedChangeListener { _, isChecked -> mProfile.mAllowAppVpnBypass = isChecked }
 
         vpnAllowBypassSwitch.isChecked = mProfile.mAllowAppVpnBypass
+
+        val context = settingsView.context
+        settingsView.findViewById<Button>(R.id.apps_for_all).setOnClickListener {
+            GlobalApps.saveForAll(context, mProfile)
+            Toast.makeText(context, R.string.apps_for_all_done, Toast.LENGTH_SHORT).show()
+        }
+        settingsView.findViewById<Button>(R.id.apps_for_all_off).setOnClickListener {
+            GlobalApps.forget(context)
+            Toast.makeText(context, R.string.apps_for_all_off_done, Toast.LENGTH_SHORT).show()
+        }
     }
 
     fun bindViewApp(position: Int, viewHolder: AppViewHolder){

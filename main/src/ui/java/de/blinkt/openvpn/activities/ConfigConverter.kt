@@ -224,6 +224,7 @@ class ConfigConverter : BaseActivity(), FileSelectCallback, View.OnClickListener
         if (!TextUtils.isEmpty(mEmbeddedPwFile))
             ConfigParser.useEmbedUserAuth(mResult, mEmbeddedPwFile)
 
+        de.blinkt.openvpn.fragments.GlobalApps.applyTo(this, mResult!!)
         vpl.addProfile(mResult)
         mResult?.addChangeLogEntry("Profile created via ConfigConverter")
         ProfileManager.saveProfile(this, mResult)

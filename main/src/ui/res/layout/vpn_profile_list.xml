@@ -12,8 +12,8 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
-            android:paddingLeft="@dimen/stdpadding"
-            android:paddingRight="@dimen/stdpadding">
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp">
 
         <TextView
                 android:id="@+id/notification_permission"
@@ -30,7 +30,13 @@
                 android:id="@android:id/list"
                 android:layout_width="fill_parent"
                 android:layout_height="fill_parent"
-                android:descendantFocusability="afterDescendants" />
+                android:descendantFocusability="afterDescendants"
+                android:divider="@android:color/transparent"
+                android:dividerHeight="10dp"
+                android:clipToPadding="false"
+                android:paddingTop="12dp"
+                android:paddingBottom="96dp"
+                android:scrollbarStyle="outsideOverlay" />
 
         <LinearLayout
                 android:id="@android:id/empty"
@@ -85,6 +91,16 @@
 
     </LinearLayout>
 
-    <!-- <include layout="@layout/profile_list_fabs" /> -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/fab_import"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:contentDescription="@string/menu_import"
+        android:src="@drawable/ic_menu_import"
+        app:backgroundTint="@color/accent"
+        app:tint="@android:color/white" />
 
 </FrameLayout>

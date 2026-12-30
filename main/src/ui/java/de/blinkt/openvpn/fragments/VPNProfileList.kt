@@ -21,12 +21,14 @@ import android.os.Bundle
 import android.os.PersistableBundle
 import android.text.Html
 import android.text.SpannableString
+import android.view.ActionMode
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AbsListView
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageButton
@@ -36,6 +38,7 @@ import androidx.activity.result.ActivityResultCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.annotation.RequiresApi
+import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.ListFragment
 import de.blinkt.openvpn.LaunchVPN
 import de.blinkt.openvpn.R
@@ -237,6 +240,69 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
         VpnStatus.addStateListener(this)
         defaultVPN = ProfileManager.getAlwaysOnVPN(requireContext())
     }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        listView.choiceMode = AbsListView.CHOICE_MODE_MULTIPLE_MODAL
+        listView.setMultiChoiceModeListener(object : AbsListView.MultiChoiceModeListener {
+            override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+                menu.add(0, ACTION_SELECT_ALL, 0, R.string.select_all)
+                menu.add(0, ACTION_DELETE, 1, R.string.delete_selected)
+                    .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                return true
+            }
+
+            override fun onPrepareActionMode(mode: ActionMode, menu: Menu) = false
+
+            override fun onItemCheckedStateChanged(mode: ActionMode, position: Int, id: Long, checked: Boolean) {
+                mode.title = listView.checkedItemCount.toString()
+                mArrayadapter?.notifyDataSetChanged()
+            }
+
+            override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+                when (item.itemId) {
+                    ACTION_SELECT_ALL ->
+                        for (i in 0 until listView.count) listView.setItemChecked(i, true)
+                    ACTION_DELETE -> confirmDelete(mode)
+                }
+                return true
+            }
+
+            override fun onDestroyActionMode(mode: ActionMode) {
+                mArrayadapter?.notifyDataSetChanged()
+            }
+        })
+    }
+
+    private fun confirmDelete(mode: ActionMode) {
+        val selected = (0 until listView.count)
+            .filter { listView.isItemChecked(it) }
+            .mapNotNull { mArrayadapter?.getItem(it) }
+        if (selected.isEmpty()) return
+
+        AlertDialog.Builder(requireContext())
+            .setMessage(getString(R.string.delete_selected_question, selected.size))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.delete_selected) { _, _ ->
+                var skipped = false
+                for (profile in selected) {
+                    // Keep the connected profile and profiles managed by an administrator
+                    if (isConnected(profile) || !profile.mUserEditable) {
+                        skipped = true
+                        continue
+                    }
+                    pM.removeProfile(requireContext(), profile)
+                    mArrayadapter?.remove(profile)
+                }
+                if (skipped)
+                    Toast.makeText(requireContext(), R.string.delete_skipped, Toast.LENGTH_LONG).show()
+                mode.finish()
+            }
+            .show()
+    }
+
+    private fun isConnected(profile: VpnProfile) =
+        VpnStatus.isVPNActive() && profile.getUUIDString() == VpnStatus.getLastConnectedVPNProfile()
 
     override fun onPause() {
         super.onPause()
@@ -471,6 +537,7 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
     }
 
     private fun addProfile(profile: VpnProfile) {
+        GlobalApps.applyTo(requireContext(), profile)
         this.pM.addProfile(profile)
         this.pM.saveProfileList(getActivity())
         profile.addChangeLogEntry("empty profile added via main profile list")
@@ -586,7 +653,24 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
             val profile = getListAdapter()!!.getItem(position) as VpnProfile
 
             val titleview = v.findViewById<View>(R.id.vpn_list_item_left)
-            titleview.setOnClickListener(View.OnClickListener { v1: View? -> startOrStopVPN(profile) })
+            titleview.setOnClickListener {
+                if (listView.checkedItemCount > 0)
+                    listView.setItemChecked(position, !listView.isItemChecked(position))
+                else startOrStopVPN(profile)
+            }
+            titleview.setOnLongClickListener {
+                listView.setItemChecked(position, !listView.isItemChecked(position))
+                true
+            }
+
+            val toggle = v.findViewById<SwitchCompat>(R.id.vpn_item_switch)
+            toggle.isChecked = isConnected(profile)
+            toggle.isEnabled = listView.checkedItemCount == 0
+            toggle.setOnClickListener {
+                // Show the real state until the service reports a change
+                toggle.isChecked = isConnected(profile)
+                startOrStopVPN(profile)
+            }
 
             val settingsview = v.findViewById<View>(R.id.quickedit_settings)
             settingsview.setOnClickListener(View.OnClickListener { view: View? -> editVPN(profile) })
@@ -603,9 +687,11 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
                 subtitle.setText(mLastStatusMessage)
                 subtitle.setVisibility(View.VISIBLE)
             } else {
-                subtitle.setText(warningText)
-                if (warningText.length > 0) subtitle.setVisibility(View.VISIBLE)
-                else subtitle.setVisibility(View.GONE)
+                // Without warnings show the server address
+                val text: CharSequence = if (warningText.isNotEmpty()) warningText
+                    else profile.mConnections.firstOrNull()?.mServerName.orEmpty()
+                subtitle.text = text
+                subtitle.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
             }
 
 
@@ -632,6 +718,8 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
     }
 
     companion object {
+        private const val ACTION_SELECT_ALL = 1001
+        private const val ACTION_DELETE = 1002
         val RESULT_VPN_DELETED: Int = Activity.RESULT_FIRST_USER
         val RESULT_VPN_DUPLICATE: Int = Activity.RESULT_FIRST_USER + 1
 
