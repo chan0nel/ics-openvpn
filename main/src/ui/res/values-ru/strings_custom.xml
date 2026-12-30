@@ -29,4 +29,10 @@
         <item>Удалять без вопроса</item>
         <item>Не удалять</item>
     </string-array>
+    <string name="check_servers">Проверить</string>
+    <string name="check_running">Проверяю…</string>
+    <string name="check_ok">Сервер отвечает: %d мс</string>
+    <string name="check_failed">Сервер не отвечает</string>
+    <string name="check_unknown">Без подключения не проверить (защищённый UDP или прокси)</string>
+    <string name="check_no_server">В профиле нет сервера</string>
 </resources>

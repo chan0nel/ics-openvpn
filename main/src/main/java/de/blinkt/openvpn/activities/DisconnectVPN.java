@@ -64,6 +64,7 @@ public class DisconnectVPN extends Activity implements DialogInterface.OnClickLi
         intent.setAction(OpenVPNService.START_SERVICE);
         SharedPreferences prefs = Preferences.getDefaultSharedPreferences(this);
         if (prefs.getBoolean("disableconfirmation", false)) {
+            ProfileManager.setConnectedVpnProfileDisconnected(this);
             disconnectPending = true;
             Toast.makeText(this, "Disconnecting VPN", Toast.LENGTH_LONG).show();
         } else {

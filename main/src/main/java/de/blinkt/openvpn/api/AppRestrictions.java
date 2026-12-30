@@ -162,10 +162,10 @@ public class AppRestrictions {
         applyBooleanDefaultPrefsRestriction(restrictions, "ovpn3", defaultPrefs, "ovpn3");
 
         boolean minimalUi = restrictions.getBoolean("minimal_ui", false);
-        if (minimalUi && defaultPrefs.getBoolean("showlogwindow", true)){
+        if (minimalUi && defaultPrefs.getBoolean("showlogwindow2", true)){
             /* always disable showing log window in minimal UI mode */
             SharedPreferences.Editor editor = defaultPrefs.edit();
-            editor.putBoolean("showlogwindow", false);
+            editor.putBoolean("showlogwindow2", false);
             editor.apply();
         }
 

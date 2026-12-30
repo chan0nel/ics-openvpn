@@ -41,6 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.*
+import de.blinkt.openvpn.core.OpenVPNService
 import de.blinkt.openvpn.core.VpnStatus
 import java.net.URLDecoder
 import java.util.*
@@ -239,24 +240,36 @@ class ConfigConverter : BaseActivity(), FileSelectCallback, View.OnClickListener
         val source = mSourceUri
         val mode = Preferences.getDefaultSharedPreferences(this).getString("deleteSource", "ask")
         if (source == null || (source.scheme != "content" && source.scheme != "file") || mode == "never") {
-            finish()
+            connectAndFinish()
         } else if (mode == "always") {
             deleteSource(source)
-            finish()
+            connectAndFinish()
         } else {
             android.app.AlertDialog.Builder(this)
                 .setMessage(R.string.delete_source_question)
                 .setCancelable(false)
                 .setPositiveButton(R.string.delete_selected) { _, _ ->
                     deleteSource(source)
-                    finish()
+                    connectAndFinish()
                 }
-                .setNegativeButton(R.string.keep_file) { _, _ -> finish() }
+                .setNegativeButton(R.string.keep_file) { _, _ -> connectAndFinish() }
                 .show()
         }
     }
 
-    private fun deleteSource(source: Uri) {
+/** Opens the main screen, connects the new profile and closes the import. */
+    private fun connectAndFinish() {
+        val main = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val connect = Intent(this, de.blinkt.openvpn.LaunchVPN::class.java)
+            .setAction(Intent.ACTION_MAIN)
+            .putExtra(de.blinkt.openvpn.LaunchVPN.EXTRA_KEY, mResult!!.uuidString)
+            .putExtra(OpenVPNService.EXTRA_START_REASON, "profile imported")
+        startActivities(arrayOf(main, connect))
+        finish()
+    }
+
+        private fun deleteSource(source: Uri) {
         val deleted = try {
             when {
                 source.scheme == "file" -> File(source.path!!).delete()

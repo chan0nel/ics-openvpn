@@ -56,6 +56,7 @@ public class OpenVPNTileService extends TileService implements VpnStatus.StateLi
 
     private void clickAction(VpnProfile bootProfile) {
         if (VpnStatus.isVPNActive()) {
+            ProfileManager.setConnectedVpnProfileDisconnected(this);
             Intent intent = new Intent(this, OpenVPNService.class);
             intent.setAction(OpenVPNService.START_SERVICE);
             bindService(intent, new ServiceConnection() {

@@ -34,4 +34,10 @@
         <item>always</item>
         <item>never</item>
     </string-array>
+    <string name="check_servers">Check</string>
+    <string name="check_running">Checking…</string>
+    <string name="check_ok">Server answers: %d ms</string>
+    <string name="check_failed">Server does not answer</string>
+    <string name="check_unknown">Cannot check without connecting (protected UDP or proxy)</string>
+    <string name="check_no_server">No server in this profile</string>
 </resources>
