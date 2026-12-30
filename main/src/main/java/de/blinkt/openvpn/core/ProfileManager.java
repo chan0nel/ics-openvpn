@@ -81,6 +81,8 @@ public class ProfileManager {
         Editor prefsedit = prefs.edit();
 
         prefsedit.putString(LAST_CONNECTED_PROFILE, connectedProfile.getUUIDString());
+        // Kept after disconnect, used by the quick settings tile
+        prefsedit.putString("lastUsedProfile", connectedProfile.getUUIDString());
         prefsedit.apply();
         mLastConnectedVpn = connectedProfile;
     }

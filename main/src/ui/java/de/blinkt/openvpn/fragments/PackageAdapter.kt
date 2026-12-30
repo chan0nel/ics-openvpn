@@ -59,7 +59,7 @@ internal class AppViewHolder(var rootView : View) : RecyclerView.ViewHolder(root
 
 }
 
-internal class PackageAdapter(c: Context, vp: VpnProfile) : RecyclerView.Adapter<AppViewHolder>(), Filterable, CompoundButton.OnCheckedChangeListener {
+internal class PackageAdapter(c: Context, vp: VpnProfile, private val isShared: Boolean = false) : RecyclerView.Adapter<AppViewHolder>(), Filterable, CompoundButton.OnCheckedChangeListener {
     private val mInflater: LayoutInflater = LayoutInflater.from(c)
     private val mPm: PackageManager = c.packageManager
     private var mPackages: Vector<ApplicationInfo> = Vector()
@@ -143,15 +143,18 @@ internal class PackageAdapter(c: Context, vp: VpnProfile) : RecyclerView.Adapter
 
         vpnAllowBypassSwitch.isChecked = mProfile.mAllowAppVpnBypass
 
-        val context = settingsView.context
-        settingsView.findViewById<Button>(R.id.apps_for_all).setOnClickListener {
-            GlobalApps.saveForAll(context, mProfile)
-            Toast.makeText(context, R.string.apps_for_all_done, Toast.LENGTH_SHORT).show()
+        val own = settingsView.findViewById<CheckBox>(R.id.own_apps)
+        own.visibility = if (isShared) View.GONE else View.VISIBLE
+        own.setOnCheckedChangeListener(null)
+        own.isChecked = mProfile.mUseOwnApps
+        own.setOnCheckedChangeListener { _, checked ->
+            mProfile.mUseOwnApps = checked
+            // Not during the layout pass of the list
+            own.post { notifyDataSetChanged() }
         }
-        settingsView.findViewById<Button>(R.id.apps_for_all_off).setOnClickListener {
-            GlobalApps.forget(context)
-            Toast.makeText(context, R.string.apps_for_all_off_done, Toast.LENGTH_SHORT).show()
-        }
+        val editable = isShared || mProfile.mUseOwnApps
+        vpnOnDefaultSwitch.isEnabled = editable
+        vpnAllowBypassSwitch.isEnabled = editable
     }
 
     fun bindViewApp(position: Int, viewHolder: AppViewHolder){
@@ -195,7 +198,7 @@ internal class PackageAdapter(c: Context, vp: VpnProfile) : RecyclerView.Adapter
     }
 
     override fun getItemCount(): Int {
-        return mFilteredData.size + 1
+        return if (isShared || mProfile.mUseOwnApps) mFilteredData.size + 1 else 1
 
     }
 

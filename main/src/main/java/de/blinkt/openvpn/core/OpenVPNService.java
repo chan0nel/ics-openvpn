@@ -1127,8 +1127,9 @@ public class OpenVPNService extends VpnService implements StateListener, Callbac
 
 
         boolean atLeastOneAllowedApp = false;
+        AppList list = AppList.effective(this, mProfile);
 
-        if (mProfile.mAllowedAppsVpnAreDisallowed && profileUsesOrBot) {
+        if (list.disallow && profileUsesOrBot) {
             try {
                 builder.addDisallowedApplication(ORBOT_PACKAGE_NAME);
             } catch (PackageManager.NameNotFoundException e) {
@@ -1136,9 +1137,9 @@ public class OpenVPNService extends VpnService implements StateListener, Callbac
             }
         }
 
-        for (String pkg : mProfile.mAllowedAppsVpn) {
+        for (String pkg : list.apps) {
             try {
-                if (mProfile.mAllowedAppsVpnAreDisallowed) {
+                if (list.disallow) {
                     builder.addDisallowedApplication(pkg);
                 } else {
                     if (!(profileUsesOrBot && pkg.equals(ORBOT_PACKAGE_NAME))) {
@@ -1147,12 +1148,11 @@ public class OpenVPNService extends VpnService implements StateListener, Callbac
                     }
                 }
             } catch (PackageManager.NameNotFoundException e) {
-                mProfile.mAllowedAppsVpn.remove(pkg);
                 VpnStatus.logInfo(R.string.app_no_longer_exists, pkg);
             }
         }
 
-        if (!mProfile.mAllowedAppsVpnAreDisallowed && !atLeastOneAllowedApp) {
+        if (!list.disallow && !atLeastOneAllowedApp) {
             VpnStatus.logDebug(R.string.no_allowed_app, getPackageName());
             try {
                 builder.addAllowedApplication(getPackageName());
@@ -1161,13 +1161,13 @@ public class OpenVPNService extends VpnService implements StateListener, Callbac
             }
         }
 
-        if (mProfile.mAllowedAppsVpnAreDisallowed) {
-            VpnStatus.logDebug(R.string.disallowed_vpn_apps_info, TextUtils.join(", ", mProfile.mAllowedAppsVpn));
+        if (list.disallow) {
+            VpnStatus.logDebug(R.string.disallowed_vpn_apps_info, TextUtils.join(", ", list.apps));
         } else {
-            VpnStatus.logDebug(R.string.allowed_vpn_apps_info, TextUtils.join(", ", mProfile.mAllowedAppsVpn));
+            VpnStatus.logDebug(R.string.allowed_vpn_apps_info, TextUtils.join(", ", list.apps));
         }
 
-        if (mProfile.mAllowAppVpnBypass) {
+        if (list.bypass) {
             builder.allowBypass();
             VpnStatus.logDebug("Apps may bypass VPN");
         }

@@ -113,6 +113,11 @@ class GeneralSettings : PreferenceFragmentCompat(), Preference.OnPreferenceClick
                 true
             }
 
+        findPreference<Preference>("shared_apps")!!.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), de.blinkt.openvpn.activities.SharedAppsActivity::class.java))
+            true
+        }
+
         setClearApiSummary()
     }
 

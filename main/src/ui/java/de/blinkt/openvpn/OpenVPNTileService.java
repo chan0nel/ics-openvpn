@@ -21,6 +21,7 @@ import android.widget.Toast;
 import de.blinkt.openvpn.core.ConnectionStatus;
 import de.blinkt.openvpn.core.IOpenVPNServiceInternal;
 import de.blinkt.openvpn.core.OpenVPNService;
+import de.blinkt.openvpn.core.Preferences;
 import de.blinkt.openvpn.core.ProfileManager;
 import de.blinkt.openvpn.core.VPNLaunchHelper;
 import de.blinkt.openvpn.core.VpnStatus;
@@ -102,7 +103,13 @@ public class OpenVPNTileService extends TileService implements VpnStatus.StateLi
 
     @TargetApi(Build.VERSION_CODES.N)
     public VpnProfile getQSVPN() {
-        return ProfileManager.getAlwaysOnVPN(this);
+        String uuid = Preferences.getDefaultSharedPreferences(this).getString("lastUsedProfile", null);
+        VpnProfile last = null;
+        if (uuid != null) {
+            ProfileManager.getInstance(this);
+            last = ProfileManager.get(this, uuid);
+        }
+        return (last != null && !last.profileDeleted) ? last : ProfileManager.getAlwaysOnVPN(this);
     }
 
     @Override

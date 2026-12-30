@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import de.blinkt.openvpn.R
 import de.blinkt.openvpn.VpnProfile
+import de.blinkt.openvpn.core.AppList
 import de.blinkt.openvpn.core.ProfileManager
 
 /**
@@ -27,6 +28,7 @@ class Settings_Allowed_Apps : Fragment(), AdapterView.OnItemClickListener, View.
     private lateinit var mProfile: VpnProfile
     private lateinit var packageAdapter: PackageAdapter
     private lateinit var mSettingsView: View
+    private var isShared = false
 
 
     override fun onItemClick(parent: AdapterView<*>, view: View, position: Int, id: Long) {
@@ -42,12 +44,32 @@ class Settings_Allowed_Apps : Fragment(), AdapterView.OnItemClickListener, View.
         super.onResume()
     }
 
+    override fun onPause() {
+        super.onPause()
+        if (isShared) AppList.save(requireContext(), mProfile)
+    }
+
+    companion object {
+        const val ARG_SHARED = "sharedApps"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val profileUuid = requireArguments().getString(requireActivity().packageName + ".profileUUID")
-        mProfile = ProfileManager.get(activity, profileUuid)
-        requireActivity().title = getString(R.string.edit_profile_title, mProfile.name)
+        isShared = requireArguments().getBoolean(ARG_SHARED, false)
+        if (isShared) {
+            val list = AppList.shared(requireContext())
+            mProfile = VpnProfile("shared").apply {
+                mAllowedAppsVpn = list.apps
+                mAllowedAppsVpnAreDisallowed = list.disallow
+                mAllowAppVpnBypass = list.bypass
+            }
+            requireActivity().title = getString(R.string.shared_apps)
+        } else {
+            val profileUuid = requireArguments().getString(requireActivity().packageName + ".profileUUID")
+            mProfile = ProfileManager.get(activity, profileUuid)
+            requireActivity().title = getString(R.string.edit_profile_title, mProfile.name)
+        }
         setHasOptionsMenu(true)
     }
 
@@ -85,7 +107,7 @@ class Settings_Allowed_Apps : Fragment(), AdapterView.OnItemClickListener, View.
 
         mListView = v.findViewById<View>(R.id.app_recycler_view) as RecyclerView
 
-        packageAdapter = PackageAdapter(requireContext(), mProfile)
+        packageAdapter = PackageAdapter(requireContext(), mProfile, isShared)
         mListView.setHasFixedSize(true)
         mListView.adapter = packageAdapter
 

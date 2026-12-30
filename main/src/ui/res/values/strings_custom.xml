@@ -1,12 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="apps_for_all">Apply to all profiles</string>
-    <string name="apps_for_all_off">Stop applying to new profiles</string>
-    <string name="apps_for_all_done">Applied to all profiles</string>
-    <string name="apps_for_all_off_done">New profiles will not get the list</string>
+    <string name="own_apps">Own app list for this profile</string>
+    <string name="shared_apps">Apps through VPN</string>
+    <string name="shared_apps_summary">One list for all profiles</string>
+    <string name="apps_and_import">Apps and import</string>
+    <string name="delete_source">Delete file after import</string>
+    <string name="delete_source_question">Delete the imported file? The profile is already saved.</string>
+    <string name="delete_source_failed">Could not delete the file</string>
+    <string name="keep_file">Keep</string>
     <string name="select_all">Select all</string>
     <string name="delete_selected">Delete</string>
     <string name="delete_selected_question">Delete selected profiles: %d?</string>
     <string name="delete_skipped">Connected or managed profiles were not deleted</string>
     <string name="vpn_switch">Connect or disconnect</string>
+    <string name="traffic">Traffic</string>
+    <string name="traffic_need_access">Allow usage access to see the traffic of the phone.</string>
+    <string name="traffic_open_settings">Open settings</string>
+    <string name="traffic_show_today">Show today</string>
+    <string name="traffic_show_month">Show this month</string>
+    <string name="traffic_today">Today</string>
+    <string name="traffic_month">This month</string>
+    <string name="traffic_wifi">Wi-Fi: ↓ %1$s  ↑ %2$s</string>
+    <string name="traffic_mobile">Mobile: ↓ %1$s  ↑ %2$s</string>
+    <string name="traffic_unavailable">Not available: %s</string>
+    <string name="traffic_system">System (%d)</string>
+    <string-array name="delete_source_names">
+        <item>Ask</item>
+        <item>Delete without asking</item>
+        <item>Do not delete</item>
+    </string-array>
+    <string-array name="delete_source_values">
+        <item>ask</item>
+        <item>always</item>
+        <item>never</item>
+    </string-array>
 </resources>

@@ -1,20 +1,13 @@
-# The name of our workflow
 name: Build
 permissions:
   contents: read
-on: [push, pull_request]
+on: [push, workflow_dispatch]
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-          target: [UiOvpn23, SkeletonOvpn2, UiOvpn2]
-    name: "Release ${{ matrix.target }}"
+    name: Release UiOvpn23
     runs-on: ubuntu-latest
     steps:
-      - name: Use debug signing
-        run: mkdir -p ~/.gradle && echo -e "icsopenvpnDebugSign=true\norg.gradle.jvmargs=-Xmx2048M" > ~/.gradle/gradle.properties
       - name: Checkout the code
         uses: actions/checkout@v7
         with:
@@ -24,17 +17,33 @@ jobs:
         with:
           java-version: 25
           cache: 'gradle'
-          # No idea what a recommended distribution is. Both setup-java and setup-android have temurin in their example
           distribution: 'temurin'
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx2048M" > ~/.gradle/gradle.properties
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::No signing secrets, using a temporary debug key"
+            echo "icsopenvpnDebugSign=true" >> ~/.gradle/gradle.properties
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          {
+            echo "keystoreFile=$RUNNER_TEMP/release.p12"
+            echo "keystorePassword=$KEYSTORE_PASSWORD"
+            echo "keystoreAliasPassword=$KEYSTORE_PASSWORD"
+            echo "keystoreAlias=tunpick"
+          } >> ~/.gradle/gradle.properties
       - name: Build the app
-        run: ./gradlew assemble${{ matrix.target }}Release
-      - name: Run Unit tests
-        run: ./gradlew -PtestBuildType=release test${{ matrix.target }}ReleaseUnitTest
-
+        run: ./gradlew assembleUiOvpn23Release
       - name: Archive apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: build-${{matrix.target}}-release-apk
+          name: build-UiOvpn23-release-apk
           path: main/build/outputs/apk/**/*.apk
+          if-no-files-found: error

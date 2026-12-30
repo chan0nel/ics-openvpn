@@ -41,6 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.*
+import de.blinkt.openvpn.core.VpnStatus
 import java.net.URLDecoder
 import java.util.*
 
@@ -224,14 +225,53 @@ class ConfigConverter : BaseActivity(), FileSelectCallback, View.OnClickListener
         if (!TextUtils.isEmpty(mEmbeddedPwFile))
             ConfigParser.useEmbedUserAuth(mResult, mEmbeddedPwFile)
 
-        de.blinkt.openvpn.fragments.GlobalApps.applyTo(this, mResult!!)
         vpl.addProfile(mResult)
         mResult?.addChangeLogEntry("Profile created via ConfigConverter")
         ProfileManager.saveProfile(this, mResult)
         vpl.saveProfileList(this)
         result.putExtra(VpnProfile.EXTRA_PROFILEUUID, mResult!!.uuid.toString())
         setResult(Activity.RESULT_OK, result)
-        finish()
+        handleSourceFile()
+    }
+
+    /** Called only after the profile has been saved. Finishes the activity. */
+    private fun handleSourceFile() {
+        val source = mSourceUri
+        val mode = Preferences.getDefaultSharedPreferences(this).getString("deleteSource", "ask")
+        if (source == null || (source.scheme != "content" && source.scheme != "file") || mode == "never") {
+            finish()
+        } else if (mode == "always") {
+            deleteSource(source)
+            finish()
+        } else {
+            android.app.AlertDialog.Builder(this)
+                .setMessage(R.string.delete_source_question)
+                .setCancelable(false)
+                .setPositiveButton(R.string.delete_selected) { _, _ ->
+                    deleteSource(source)
+                    finish()
+                }
+                .setNegativeButton(R.string.keep_file) { _, _ -> finish() }
+                .show()
+        }
+    }
+
+    private fun deleteSource(source: Uri) {
+        val deleted = try {
+            when {
+                source.scheme == "file" -> File(source.path!!).delete()
+                android.provider.DocumentsContract.isDocumentUri(this, source) ->
+                    android.provider.DocumentsContract.deleteDocument(contentResolver, source)
+                else -> contentResolver.delete(source, null, null) > 0
+            }
+        } catch (e: Exception) {
+            VpnStatus.logException("Deleting the imported file failed", e)
+            false
+        }
+        if (!deleted) {
+            VpnStatus.logWarning("Could not delete the imported file: $source")
+            Toast.makeText(applicationContext, R.string.delete_source_failed, Toast.LENGTH_LONG).show()
+        }
     }
 
     fun showCertDialog() {

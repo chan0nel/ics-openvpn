@@ -10,6 +10,13 @@
     android:orientation="vertical"
     tools:ignore="RtlCompat"
     android:layout_marginTop="10dp">
+    <CheckBox
+        android:id="@+id/own_apps"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:paddingStart="8dp"
+        android:text="@string/own_apps" />
     <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -62,14 +69,4 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"/>
     </RelativeLayout>
-    <Button
-        android:id="@+id/apps_for_all"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/apps_for_all" />
-    <Button
-        android:id="@+id/apps_for_all_off"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/apps_for_all_off" />
 </LinearLayout>

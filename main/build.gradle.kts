@@ -33,6 +33,7 @@ android {
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
+        applicationId = "app.tunpick.vpn"
         minSdk = 24
         targetSdk = 37
         //targetSdkPreview = "UpsideDownCake"

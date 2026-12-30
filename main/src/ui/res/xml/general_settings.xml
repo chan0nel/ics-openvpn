@@ -62,6 +62,20 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/apps_and_import">
+        <Preference
+                android:key="shared_apps"
+                android:title="@string/shared_apps"
+                android:summary="@string/shared_apps_summary" />
+        <ListPreference
+                android:key="deleteSource"
+                android:defaultValue="ask"
+                android:title="@string/delete_source"
+                android:summary="%s"
+                android:entries="@array/delete_source_names"
+                android:entryValues="@array/delete_source_values" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/vpnbehaviour">
         <CheckBoxPreference
                 android:defaultValue="true"

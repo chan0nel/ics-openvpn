@@ -17,6 +17,9 @@
         API 23 -->
     <uses-sdk tools:overrideLibrary="androidx.security"/>
 
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
     <application android:banner="@mipmap/banner_tv">
         <activity
                 android:exported="true"
@@ -57,6 +60,9 @@
                 android:windowSoftInputMode="stateHidden" />
 
         <activity android:name=".activities.FileSelect" />
+        <activity
+                android:name=".activities.SharedAppsActivity"
+                android:exported="false" />
         <service
                 android:exported="true"
                 android:name=".OpenVPNTileService"
@@ -99,6 +105,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:mimeType="application/ovpn" />
+            </intent-filter>
+            <!-- Many apps send .ovpn files without a name, only as a generic binary -->
+            <intent-filter android:label="@string/import_config">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
             <intent-filter android:label="@string/import_config">
 

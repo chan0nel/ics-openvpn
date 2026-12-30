@@ -238,6 +238,10 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
             updateDynamicShortcuts()
         }
         VpnStatus.addStateListener(this)
+        // Hide the hint if the permission was granted in the meantime
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && view != null
+            && !((activity as BaseActivity).isAndroidTV))
+            checkForNotificationPermission(requireView())
         defaultVPN = ProfileManager.getAlwaysOnVPN(requireContext())
     }
 
@@ -471,6 +475,8 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
     private fun startFilePicker(): Boolean {
         val i = Utils.getFilePickerIntent(getActivity()!!, Utils.FileType.OVPN_CONFIG)
         if (i != null) {
+            // A document picker can grant the right to delete the file, GET_CONTENT usually cannot
+            i.action = Intent.ACTION_OPEN_DOCUMENT
             startActivityForResult(i, FILE_PICKER_RESULT_KITKAT)
             return true
         } else return false
@@ -537,7 +543,6 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
     }
 
     private fun addProfile(profile: VpnProfile) {
-        GlobalApps.applyTo(requireContext(), profile)
         this.pM.addProfile(profile)
         this.pM.saveProfileList(getActivity())
         profile.addChangeLogEntry("empty profile added via main profile list")
