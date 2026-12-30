@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_for_all">Apply to all profiles</string>
+    <string name="apps_for_all_off">Stop applying to new profiles</string>
+    <string name="apps_for_all_done">Applied to all profiles</string>
+    <string name="apps_for_all_off_done">New profiles will not get the list</string>
+    <string name="select_all">Select all</string>
+    <string name="delete_selected">Delete</string>
+    <string name="delete_selected_question">Delete selected profiles: %d?</string>
+    <string name="delete_skipped">Connected or managed profiles were not deleted</string>
+    <string name="vpn_switch">Connect or disconnect</string>
+</resources>

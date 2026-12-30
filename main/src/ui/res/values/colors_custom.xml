@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="card">#FFFFFF</color>
+    <color name="card_stroke">#E3E6EF</color>
+    <color name="card_selected">#E8EAF6</color>
+</resources>

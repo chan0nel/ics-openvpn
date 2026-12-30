@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apps_for_all">Применить ко всем профилям</string>
+    <string name="apps_for_all_off">Не применять к новым</string>
+    <string name="apps_for_all_done">Применено ко всем профилям</string>
+    <string name="apps_for_all_off_done">Новые профили не будут получать список</string>
+    <string name="select_all">Выбрать все</string>
+    <string name="delete_selected">Удалить</string>
+    <string name="delete_selected_question">Удалить выбранные профили: %d?</string>
+    <string name="delete_skipped">Подключённый и управляемые профили не удалены</string>
+    <string name="vpn_switch">Подключить или отключить</string>
+</resources>
