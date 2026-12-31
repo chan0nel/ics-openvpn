@@ -63,6 +63,10 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/apps_and_import">
+        <CheckBoxPreference
+                android:key="checkBeforeConnect"
+                android:defaultValue="true"
+                android:title="@string/check_before_connect" />
         <Preference
                 android:key="shared_apps"
                 android:title="@string/shared_apps"

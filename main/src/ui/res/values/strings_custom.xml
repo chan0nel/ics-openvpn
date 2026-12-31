@@ -40,4 +40,15 @@
     <string name="check_failed">Server does not answer</string>
     <string name="check_unknown">Cannot check without connecting (protected UDP or proxy)</string>
     <string name="check_no_server">No server in this profile</string>
+    <string name="check_before_connect">Check the server before connecting</string>
+    <string name="check_failed_question">The server does not answer. Connect anyway?</string>
+    <string name="connect_anyway">Connect anyway</string>
+    <string name="public_servers">Public servers</string>
+    <string name="public_loading">Loading the VPN Gate list…</string>
+    <string name="public_failed">Could not load the list</string>
+    <string name="public_warning">Servers of volunteers from VPN Gate. Their owners can see your traffic: do not use them for banking or passwords. Tap to add and connect.</string>
+    <string name="public_refresh">Update list</string>
+    <string name="public_more">Show more</string>
+    <string name="public_too_soon">The list was updated recently, try later</string>
+    <string name="public_date">List from %s</string>
 </resources>

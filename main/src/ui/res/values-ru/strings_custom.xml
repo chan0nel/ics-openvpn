@@ -35,4 +35,15 @@
     <string name="check_failed">Сервер не отвечает</string>
     <string name="check_unknown">Без подключения не проверить (защищённый UDP или прокси)</string>
     <string name="check_no_server">В профиле нет сервера</string>
+    <string name="check_before_connect">Проверять сервер перед подключением</string>
+    <string name="check_failed_question">Сервер не отвечает. Всё равно подключиться?</string>
+    <string name="connect_anyway">Подключиться</string>
+    <string name="public_servers">Публичные серверы</string>
+    <string name="public_loading">Загружаю список VPN Gate…</string>
+    <string name="public_failed">Не удалось загрузить список</string>
+    <string name="public_warning">Серверы добровольцев из VPN Gate. Их владельцы могут видеть ваш трафик: не используйте для банка и паролей. Нажмите, чтобы добавить и подключить.</string>
+    <string name="public_refresh">Обновить список</string>
+    <string name="public_more">Показать ещё</string>
+    <string name="public_too_soon">Список недавно запрашивали, попробуйте позже</string>
+    <string name="public_date">Список от %s</string>
 </resources>

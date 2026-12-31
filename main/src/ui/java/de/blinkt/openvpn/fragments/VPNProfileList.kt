@@ -51,6 +51,7 @@ import de.blinkt.openvpn.activities.BaseActivity
 import de.blinkt.openvpn.activities.ConfigConverter
 import de.blinkt.openvpn.activities.DisconnectVPN
 import de.blinkt.openvpn.activities.FileSelect
+import de.blinkt.openvpn.activities.PublicServersActivity
 import de.blinkt.openvpn.activities.VPNPreferences
 import de.blinkt.openvpn.core.ConnectionStatus
 import de.blinkt.openvpn.core.IOpenVPNServiceInternal
@@ -72,6 +73,7 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
     protected var mEditProfile: VpnProfile? = null
     private var mLastStatusMessage: String? = null
     private val checkResults = HashMap<String, String>()
+    private var checkPending = false
     private var mArrayadapter: ArrayAdapter<VpnProfile>? = null
     private var mLastIntent: Intent? = null
     private var defaultVPN: VpnProfile? = null
@@ -117,7 +119,12 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
                 startActivity(disconnectVPN)
             }
         } else {
-            startVPN(profile)
+            // One test at a time, repeated taps are ignored
+            if (checkPending) return
+            checkPending = true
+            ServerCheck.beforeConnect(requireActivity(), profile,
+                connect = { checkPending = false; if (isAdded) startVPN(profile) },
+                cancel = { checkPending = false })
         }
     }
 
@@ -459,6 +466,9 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
             .setTitleCondensed(getActivity()!!.getString(R.string.menu_import_short))
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
 
+        menu.add(0, MENU_PUBLIC_SERVERS, 0, R.string.public_servers)
+            .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_NEVER)
+
         menu.add(0, MENU_CHANGE_SORTING, 0, R.string.change_sorting)
             .setIcon(R.drawable.ic_sort)
             .setAlphabeticShortcut('s')
@@ -479,6 +489,9 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
             return true
         } else if (itemId == MENU_IMPORT_PROFILE) {
             return startImportConfigFilePicker()
+        } else if (itemId == MENU_PUBLIC_SERVERS) {
+            startActivity(Intent(requireContext(), PublicServersActivity::class.java))
+            return true
         } else if (itemId == MENU_CHANGE_SORTING) {
             return changeSorting()
         } else if (itemId == MENU_IMPORT_AS) {
@@ -792,6 +805,7 @@ class VPNProfileList : ListFragment(), View.OnClickListener, StateListener {
         private const val ACTION_SELECT_ALL = 1001
         private const val ACTION_DELETE = 1002
         private const val ACTION_CHECK = 1003
+        private const val MENU_PUBLIC_SERVERS = 1004
         val RESULT_VPN_DELETED: Int = Activity.RESULT_FIRST_USER
         val RESULT_VPN_DUPLICATE: Int = Activity.RESULT_FIRST_USER + 1
 

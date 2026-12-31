@@ -265,8 +265,15 @@ class ConfigConverter : BaseActivity(), FileSelectCallback, View.OnClickListener
             .setAction(Intent.ACTION_MAIN)
             .putExtra(de.blinkt.openvpn.LaunchVPN.EXTRA_KEY, mResult!!.uuidString)
             .putExtra(OpenVPNService.EXTRA_START_REASON, "profile imported")
-        startActivities(arrayOf(main, connect))
-        finish()
+        de.blinkt.openvpn.fragments.ServerCheck.beforeConnect(this, mResult!!,
+            connect = {
+                startActivities(arrayOf(main, connect))
+                finish()
+            },
+            cancel = {
+                startActivity(main)
+                finish()
+            })
     }
 
         private fun deleteSource(source: Uri) {
@@ -745,7 +752,7 @@ class ConfigConverter : BaseActivity(), FileSelectCallback, View.OnClickListener
                 lifecycleScope.launch {
                     startImportTask(
                         Uri.fromParts("inline", "inlinetext", null),
-                        "imported profiles from AS", data)
+                        intent.getStringExtra("profileName") ?: "imported profiles from AS", data)
                 }
             }
         } else if (intent.action.equals(IMPORT_PROFILE) || intent.action.equals(Intent.ACTION_VIEW)) {
@@ -868,6 +875,11 @@ class ConfigConverter : BaseActivity(), FileSelectCallback, View.OnClickListener
                 mTLSProfile.setSelection(translateTLSProfileToSelection(result.mTlSCertProfile))
 
                 log(R.string.import_done)
+
+                // Save with the defaults. The page stays if something needs the user:
+                // missing files or a certificate for the Android key store
+                if (fileSelectMap.values.all { it == null } && result.mPKCS12Filename.isNullOrEmpty())
+                    userActionSaveProfile()
             }
         }
     }

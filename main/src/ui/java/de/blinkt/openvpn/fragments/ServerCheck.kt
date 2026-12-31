@@ -1,12 +1,16 @@
 package de.blinkt.openvpn.fragments
 
+import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.SystemClock
+import android.widget.Toast
 import de.blinkt.openvpn.R
 import de.blinkt.openvpn.VpnProfile
 import de.blinkt.openvpn.core.Connection
+import de.blinkt.openvpn.core.Preferences
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetSocketAddress
@@ -20,27 +24,62 @@ import java.security.SecureRandom
 object ServerCheck {
     private const val TIMEOUT = 4000
 
-    fun check(context: Context, profile: VpnProfile): String {
-        val remotes = profile.mConnections.filter { it.mEnabled }.take(3)
-        if (remotes.isEmpty()) return context.getString(R.string.check_no_server)
-        var result = ""
-        for (remote in remotes) {
-            // With tls-auth or tls-crypt a UDP server ignores unsigned packets
+    enum class State { OK, FAILED, UNKNOWN, NO_SERVER }
+
+    data class Result(val state: State, val ms: Long = 0)
+
+    fun probe(context: Context, profile: VpnProfile): Result {
+        val enabled = profile.mConnections.filter { it.mEnabled }
+        if (enabled.isEmpty()) return Result(State.NO_SERVER)
+        // "Failed" is only certain if every server of the profile was tested
+        var state = if (enabled.size > 3) State.UNKNOWN else State.FAILED
+        for (remote in enabled.take(3)) {
             val signed = profile.mUseTLSAuth || remote.mCustomConfiguration.contains("tls-crypt")
                     || (profile.mUseCustomConfig && profile.mCustomConfigOptions.orEmpty().contains("tls-crypt"))
             // A test without the proxy of the profile would say nothing
             if (remote.mProxyType != Connection.ProxyType.NONE || (remote.mUseUdp && signed)) {
-                result = context.getString(R.string.check_unknown)
+                state = State.UNKNOWN
                 continue
             }
             try {
-                val time = if (remote.mUseUdp) udp(context, remote) else tcp(context, remote)
-                return context.getString(R.string.check_ok, time)
-            } catch (e: Exception) {
-                result = context.getString(R.string.check_failed)
+                return Result(State.OK, if (remote.mUseUdp) udp(context, remote) else tcp(context, remote))
+            } catch (_: Exception) {
             }
         }
-        return result
+        return Result(state)
+    }
+
+    fun check(context: Context, profile: VpnProfile): String {
+        val result = probe(context, profile)
+        return when (result.state) {
+            State.OK -> context.getString(R.string.check_ok, result.ms)
+            State.FAILED -> context.getString(R.string.check_failed)
+            State.UNKNOWN -> context.getString(R.string.check_unknown)
+            State.NO_SERVER -> context.getString(R.string.check_no_server)
+        }
+    }
+
+    /** Runs [connect] right away unless the server surely does not answer, then asks first. */
+    fun beforeConnect(activity: Activity, profile: VpnProfile, connect: () -> Unit, cancel: () -> Unit = {}) {
+        if (!Preferences.getDefaultSharedPreferences(activity).getBoolean("checkBeforeConnect", true)) {
+            connect()
+            return
+        }
+        Toast.makeText(activity, R.string.check_running, Toast.LENGTH_SHORT).show()
+        val app = activity.applicationContext
+        Thread {
+            val result = probe(app, profile)
+            activity.runOnUiThread {
+                if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                if (result.state != State.FAILED) connect()
+                else AlertDialog.Builder(activity)
+                    .setMessage(R.string.check_failed_question)
+                    .setPositiveButton(R.string.connect_anyway) { _, _ -> connect() }
+                    .setNegativeButton(android.R.string.cancel) { _, _ -> cancel() }
+                    .setOnCancelListener { cancel() }
+                    .show()
+            }
+        }.start()
     }
 
     /** The network below the VPN, so that a running VPN does not distort the result. */
